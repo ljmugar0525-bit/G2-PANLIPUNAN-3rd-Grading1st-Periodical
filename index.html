@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamalayang Panlipunan 3rd Grading 1st Periodical Exam</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { text-align: center; color: #2c3e50; }
+        .input-group { margin-bottom: 20px; text-align: center; }
+        input[type="text"] { padding: 10px; width: 60%; border: 1px solid #ccc; border-radius: 4px; }
+        .question-block { margin-bottom: 20px; padding: 15px; border-bottom: 1px solid #eee; }
+        .options { margin-top: 10px; }
+        .btn { display: block; width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 18px; margin-top: 20px; }
+        .btn:hover { background: #219150; }
+        #resultArea { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .correct { color: green; font-weight: bold; }
+        .wrong { color: red; font-weight: bold; }
+        .signature-line { margin-top: 50px; text-align: center; }
+        .line { display: inline-block; width: 250px; border-bottom: 1px solid black; margin: 0 10px; position: relative; }
+        .line-label { position: absolute; top: 5px; left: 0; right: 0; font-size: 12px; }
+        @media print { .no-print { display: none; } .container { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container" id="examArea">
+    <h1>Kamalayang Panlipunan</h1>
+    <h2>3rd Grading 1st Periodical Exam</h2>
+    
+    <div class="input-group">
+        <label for="studentName"><strong>Pangalan ng Mag-aaral:</strong></label><br><br>
+        <input type="text" id="studentName" placeholder="Ipasok ang iyong pangalan dito...">
+    </div>
+
+    <form id="quizForm">
+        <div id="questionsContainer"></div>
+        <button type="button" class="btn no-print" onclick="submitExam()">Ipasa ang Pagsusulit</button>
+    </form>
+</div>
+
+<div class="container" id="resultArea">
+    <h1>Resulta ng Pagsusulit</h1>
+    <p><strong>Pangalan:</strong> <span id="resName"></span></p>
+    <p><strong>Iskor:</strong> <span id="resScore"></span> / 25</p>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Tanong</th>
+                <th>Iyong Sagot</th>
+                <th>Tamang Sagot</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+    </table>
+
+    <div class="signature-line">
+        <div class="line"><span class="line-label">Lagda ng Guro</span></div>
+        <div class="line"><span class="line-label">Petsa</span></div>
+    </div>
+
+    <button class="btn no-print" style="background:#2980b9;" onclick="window.print()">I-print ang Resulta</button>
+    <button class="btn no-print" style="background:#7f8c8d; margin-top:10px;" onclick="location.reload()">Ulitin ang Exam</button>
+</div>
+
+<script>
+    const questions = [
+        { q: "Alin sa mga sumusunod ang halimbawa ng materyal na kultura?", a: "Gusali at Estruktura", b: "Kuwento at Kasaysayan", correct: "a" },
+        { q: "Ano ang tawag sa kulturang hindi nahahawakan tulad ng tradisyon?", a: "Materyal na Kultura", b: "Di-materyal na Kultura", correct: "b" },
+        { q: "Ang kalesa ay isang halimbawa ng anong uri ng kultura?", a: "Materyal na Kultura", b: "Di-materyal na Kultura", correct: "a" },
+        { q: "Paano mo mapapahalagahan ang mga makasaysayang lugar?", a: "Huwag magkakalat sa paligid", b: "Pinturahan ng sariling disenyo", correct: "a" },
+        { q: "Bakit mahalaga ang pakikilahok sa paglilinis ng komunidad?", a: "Upang mapanatili ang ganda ng kultura", b: "Upang makilala sa ibang lugar", correct: "a" },
+        { q: "Aling halaman ang pinagmumulan ng asukal?", a: "Tubo", b: "Niyog", correct: "a" },
+        { q: "Ano ang produktong makukuha mula sa bulak?", a: "Tela at Sinulid", b: "Langis at Kopra", correct: "a" },
+        { q: "Saan nagmumula ang produktong kopra at langis?", a: "Bulak", b: "Niyog", correct: "b" },
+        { q: "Ano ang ginagawa sa mga pabrika?", a: "Pinoproseso ang mga hilaw na materyales", b: "Nagtatanim ng mga gulay", correct: "a" },
+        { q: "Anong serbisyo ang ibinibigay ng Health Center?", a: "Libreng bakuna at gamot", b: "Libreng kuryente", correct: "a" },
+        { q: "Sino ang nagbibigay ng serbisyong pangkalusugan sa komunidad?", a: "Doktor at Nars", b: "Guro at Pulis", correct: "a" },
+        { q: "Bakit mahalaga ang paaralan sa isang bata?", a: "Para matuto ng pagbasa at pagsulat", b: "Para makapaglaro lamang", correct: "a" },
+        { q: "Anong uri ng yaman ang lupa at tubig?", a: "Likas na Yaman", b: "Yamang Tao", correct: "a" },
+        { q: "Ano ang pangunahing hanapbuhay kung malapit sa dagat?", a: "Pangingisda", b: "Pagmimina", correct: "a" },
+        { q: "Saan karaniwang makikita ang mga bangko para sa pananalapi?", a: "Sa sentro ng komunidad/industriya", b: "Sa loob ng gubat", correct: "a" },
+        { q: "Ang pagluluto sa palayok ay isang halimbawa ng ____?", a: "Tradisyon sa pagkain", b: "Makabagong teknolohiya", correct: "a" },
+        { q: "Ang 'Lakbay-aral' ay nakakatulong upang ____?", a: "Maging mas kilala ang sariling komunidad", b: "Makaiwas sa pagpasok sa klase", correct: "a" },
+        { q: "Sino ang dapat magpahalaga sa kultura ng komunidad?", a: "Ang mga matatanda lamang", b: "Lahat ng kasapi ng komunidad", correct: "b" },
+        { q: "Alin ang produktong mula sa yamang lupa?", a: "Gulay at prutas", b: "Isda at perlas", correct: "a" },
+        { q: "Ano ang kahalagahan ng mga lumang kagamitan?", a: "Sila ay bahagi ng ating pagkakakilanlan", b: "Wala na silang gamit kaya dapat itapon", correct: "a" },
+        { q: "Ang libreng edukasyon ay karapatan ng ____?", a: "Lahat ng bata", b: "Mga mayayaman lamang", correct: "a" },
+        { q: "Saan dinadala ang mga pasyenteng nangangailangan ng malaking operasyon?", a: "Malaking Ospital", b: "Simbahan", correct: "a" },
+        { q: "Ano ang tawag sa mga hilaw na materyales na ginagawang kendi?", a: "Asukal", b: "Tela", correct: "a" },
+        { q: "Ang pagsasaka ay hanapbuhay na nakadepende sa ____?", a: "Yamang Lupa", b: "Yamang Tubig", correct: "a" },
+        { q: "Dapat bang ipagmalaki ang kultura ng sariling komunidad?", a: "Oo, saanman magpunta", b: "Hindi, dahil ito ay luma na", correct: "a" }
+    ];
+
+    const container = document.getElementById('questionsContainer');
+    questions.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'question-block';
+        div.innerHTML = `
+            <p><strong>${index + 1}. ${item.q}</strong></p>
+            <div class="options">
+                <input type="radio" name="q${index}" value="a" id="q${index}a"> <label for="q${index}a">${item.a}</label><br>
+                <input type="radio" name="q${index}" value="b" id="q${index}b"> <label for="q${index}b">${item.b}</label>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    function submitExam() {
+        const name = document.getElementById('studentName').value;
+        if (!name) {
+            alert("Mangyaring ilagay ang iyong pangalan.");
+            return;
+        }
+
+        let score = 0;
+        const resultBody = document.getElementById('resultBody');
+        resultBody.innerHTML = '';
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const studentAnswer = selected ? selected.value : "Walang sagot";
+            const isCorrect = studentAnswer === item.correct;
+            if (isCorrect) score++;
+
+            const row = `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.q}</td>
+                    <td>${studentAnswer === 'a' ? item.a : (studentAnswer === 'b' ? item.b : "N/A")}</td>
+                    <td>${item.correct === 'a' ? item.a : item.b}</td>
+                    <td class="${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✔' : '✘'}</td>
+                </tr>
+            `;
+            resultBody.innerHTML += row;
+        });
+
+        document.getElementById('resName').innerText = name;
+        document.getElementById('resScore').innerText = score;
+        document.getElementById('examArea').style.display = 'none';
+        document.getElementById('resultArea').style.display = 'block';
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>
